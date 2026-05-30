@@ -1,0 +1,166 @@
+;; ---------- POLLS ----------
+(defpoll time :interval "1s" "date '+%H:%M'")
+
+(deflisten ws_pill_x :initial "0px" "bash ~/.config/eww/scripts/ws_pill_x.sh")
+
+(defpoll username :interval "24h" "whoami")
+(defpoll hostname :interval "24h" "hostname")
+
+(defpoll current-volume :interval "1s" "pamixer --get-volume")
+(defpoll current-brightness :interval "1s" "brightnessctl g | awk '{print int($1/255*100)}'") ; подправь расчет под свое железо
+
+(defpoll net-status :interval "5s" "nmcli -t -f STATE g")
+(defpoll wifi-name :interval "5s" "nmcli -t -f active,ssid dev wifi | grep '^yes' | cut -d: -f2 || echo 'Disconnected'")
+
+(defpoll stats :interval "2s" "~/.config/eww/scripts/stats.sh")
+(defpoll temp  :interval "3s" "~/.config/eww/scripts/temp.sh")
+(defpoll batt  :interval "10s" "~/.config/eww/scripts/battery.sh")
+(deflisten windows :initial "[]" "~/.config/eww/scripts/workspaces.sh")
+
+;; ---------- VARS ----------
+(defvar menu_open false)
+
+(defvar ws_wait false)
+
+
+
+;; ---------- WIDGETS ----------
+
+(defwidget workspaces []
+  (box :class "ws-container" :valign "center" :halign "start" :space-evenly false
+    (overlay
+      (box :class "ws-buttons" :space-evenly false
+        (for w in windows
+          (button :class "ws-button" 
+                  :onclick "sleep 0.3 && hyprctl dispatch workspace ${w}"
+            (label 
+                :class "ws-label"
+                :text "${w}"))))
+            
+      (box :halign "start" :space-evenly false
+        (box :class "ws-pill" 
+             :style "margin-left: ${ws_pill_x};"))
+
+      
+    )
+  )
+)
+
+
+(defwidget center_block []
+  (box :class "center" :halign "center" :hexpand false
+    (button
+      :class "menu-btn"
+      :onclick "eww update menu_open=${!menu_open} && sleep 0.3 && eww open --toggle dashboard &"
+      {menu_open ? "✕" : "☰"})))
+
+(defwidget right_block []
+  (box :class "right" :halign "end" :hexpand false
+    (label :class "metric" :text stats)
+    (label :class "metric" :text { " " + temp })
+    (label :class "metric" :text batt)
+    (label :class "time" :text time)))
+
+
+;; ---------- WINDOWS ----------
+
+(defwindow bar
+  :monitor 0
+  :stacking "fg"
+  :exclusive true
+  :focusable false
+  :geometry (geometry
+    :x "0%"       ; Центрируем ровно
+    :y "5px"     ; Отступ от верхнего края экрана
+    :width "80%"  ; Оставляем место по бокам (по 2% с каждой стороны)
+    :height "40px"
+    :anchor "top center")
+  
+  ; Важно: проверь, что внутри нет лишних контейнеров с фоном
+  (box :class "bar" :orientation "h"
+    (workspaces)
+    (box :hexpand true)
+    (center_block)
+    (box :hexpand true)
+    (right_block)
+  )
+)
+
+
+(defwindow dashboard
+  :monitor 0
+  :geometry (geometry
+    :x "0%"
+    :y "0px"
+    :width "30%"
+    :height "40%"
+    :anchor "top center")
+  :stacking "fg"
+  :exclusive false
+  (box :class "dashboard-window" :orientation "vertical" :space-evenly false :spacing 20
+    
+    ;; Верхний ряд: Юзер СЛЕВА, Слайдеры СПРАВА
+    (box :orientation "h" :space-evenly false :spacing 20 :halign "center"
+      (user_info) ; Сначала юзер
+      (sliders)   ; Потом ползунки
+    )
+
+    ;; Остальное ниже
+    (quick_settings)
+    (box :vexpand true :valign "end" :halign "end"
+      (power_menu))
+  )
+)
+
+;; Ползунки (Слайдеры)
+(defwidget sliders []
+  (box :orientation "vertical" :space-evenly false
+    (box :class "sliders-box" :orientation "vertical" :spacing 10
+      (box :class "slider-item" :space-evenly false
+        (label :text "  " :class "slider-icon")
+        (scale :min 0 :max 101 :value current-volume :onchange "pamixer --set-volume {}"))
+      (box :class "slider-item" :space-evenly false
+        (label :text "  " :class "slider-icon")
+        (scale :min 0 :max 101 :value current-brightness :onchange "brightnessctl s {}%")))
+    (label :text "Ползунки") ;; Исправлено: убрано лишнее двоеточие
+  )
+)
+
+;; Кнопки управления (Сеть/Блютуз)
+(defwidget quick_settings []
+  (box :class "quick-settings-container" :spacing 10 :halign "center"
+    (box :orientation "h" :spacing 5
+      (button :class "qs-btn wifi" 
+              :onclick "foot -e nmtui &" 
+        (box :orientation "v" :space-evenly false :spacing 5
+          (label :class "qs-icon" :text "  ")
+          (label :class "qs-label" :text wifi-name)))
+    
+    (box :orientation "v" :spacing 5
+      (button :class "qs-btn blue" :onclick "bluetoothctl power $(bluetoothctl show | grep -q 'Powered: yes' && echo off || echo on)" "  ")
+      (label :class "qs-label" :text "Bluetooth"))
+    
+    (box :orientation "v" :spacing 5
+      (button :class "qs-btn vpn" :onclick "notify-send 'VPN' 'Toggle VPN'" "  ")
+      (label :class "qs-label" :text "VPN")))))
+
+;; Выключение
+(defwidget power_menu []
+  (box :class "power-menu-container" :spacing 20 :halign "center"
+    (box :orientation "v" :spacing 5
+      (button :class "pwr-btn-reboot" :onclick "reboot"
+        (box :orientation "v"
+          (label :text ""))))
+    
+    (box :orientation "v" :spacing 5
+      (button :class "pwr-btn-shutdown" :onclick "shutdown now"
+        (box
+          (label :text "⏻"))))))
+
+(defwidget user_info []
+  (box :class "user-box" :orientation "h" :space-evenly false :spacing 15
+    (box :class "avatar" :style "background-image: url('/home/crepok/photo.jpg');")
+    (box :orientation "vertical" :valign "center"
+      (label :class "username" :text username :halign "start")
+      (label :class "hostname" :text { "@" + hostname } :halign "start"))))
+

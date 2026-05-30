@@ -1,0 +1,134 @@
+* { all: unset; font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif; }
+
+/* BAR */
+.bar {
+  padding: 1px 10px;
+
+  border-radius: 15px;
+  background-color: rgb(65, 25, 48);
+}
+.left{
+}
+.time {
+  min-width: 56px;
+  font-size: 15px;
+  border-radius: 999px;
+  background-color: rgba(186, 146, 255, 0.22);
+  border-radius: 18px;
+  color: rgba(246, 240, 255, 0.96);
+  padding: 3 6px;
+  margin: 4 8px;
+}
+
+.ws-button {
+    min-width: 42px; /* Должно быть равно STEP */
+
+}
+/* WORKSPACES */
+.ws-container{
+  min-width: 40px;
+  min-height: 28px;
+  border-radius: 16px;
+
+}
+.ws-buttons.active{
+  min-width: 40px;
+  min-height: 28px;
+  background-color: white;
+}
+.ws.active{
+  background-color: white;
+}
+
+/* Pill under buttons */
+.ws-pill {
+  min-width: 40px;
+  min-height: 28px;
+  border-radius: 999px;
+  background-color: rgba(186, 146, 255, 0.22);
+
+  transition: margin-left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* MENU BUTTON */
+.menu-btn {
+  padding: 7px 12px;
+  border-radius: 12px;
+  color: rgba(246,240,255,0.96);
+}
+.menu-btn:hover {
+  background-color: rgba(186, 146, 255, 0.046);
+}
+
+/* METRICS */
+.metric {
+  min-width: 40px;
+  min-height: 28px;
+  border-radius: 999px;
+  background-color: rgba(186, 146, 255, 0.22);
+  color: rgba(234,224,255,0.90);
+  margin: 4 8px;
+}
+
+/* DASHBOARD */
+.dashboard {
+  padding: 12px;
+  border-radius: 16px;
+  background-color: rgb(65, 25, 48);
+  background-clip: padding-box; 
+}
+
+.user-box { padding: 10px; }
+.avatar { 
+    min-width: 120px; 
+    min-height: 120px; 
+    border-radius: 999px; 
+    background-size: cover; 
+    border: 2px solid #ba92ff;
+}
+.username { font-weight: bold; font-size: 18px; }
+
+.slider-item scale { margin-left: 10px; min-width: 200px; }
+.slider-icon { font-size: 20px; color: #ba92ff; }
+
+.qs-btn{
+    background: rgba(186, 146, 255, 0.1);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 20px;
+}
+.pwr-btn-reboot, .pwr-btn-shutdown{
+  min-width: 45px;
+  min-height: 45px;
+  border-radius: 999px;
+  background-color: rgba(186, 146, 255, 0.1);
+}
+.pwr-btn-reboot:hover { background: #470416; }
+.pwr-btn-shutdown:hover { background: #470416; }
+
+
+/* Размеры для ползунков, чтобы они не были невидимыми */
+scale trough {
+  min-width: 150px; /* Обязательно! */
+  min-height: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+scale highlight {
+  background-color: #ba92ff; /* Цвет заполнения */
+  border-radius: 10px;
+}
+
+/* Убираем стандартный кружочек (slider), если он не нужен */
+scale slider {
+  all: unset;
+}
+
+.sliders-box {
+  padding: 10px;
+}
+
+.slider-item {
+  margin-bottom: 5px;
+}
